@@ -58,7 +58,7 @@ jobs:
         uses: actions/checkout@v4
       
       - name: Call reusable workflow
-        uses: ./.github/workflows/reusable-workflow.yml
+        uses: ../.github/workflows/reusable-workflow.yml
         with:
           environment: ${{ inputs.deployment_environment }}
           app_name: ${{ inputs.app_name }}
