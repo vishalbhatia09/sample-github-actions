@@ -27,8 +27,8 @@ jobs:
   echo-environment:
     name: Echo Deployment Environment
     runs-on: ubuntu-latest
-    outputs:
-      environment: ${{ inputs.deployment_environment }}
+    # outputs:
+    #   environment: ${{ inputs.deployment_environment }}
     steps:
       - name: Echo deployment environment
         run: |
