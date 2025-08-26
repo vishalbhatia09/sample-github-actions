@@ -1,6 +1,9 @@
 name: Sample GitHub Actions Workflow
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
     inputs:
       deployment_environment:
