@@ -1,0 +1,36 @@
+name: Reusable Workflow
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+      app_name:
+        required: true
+        type: string
+    outputs:
+      result:
+        description: "Result of the reusable workflow"
+        value: ${{ jobs.reusable-job.outputs.result }}
+
+jobs:
+  reusable-job:
+    name: Reusable Job
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.process.outputs.result }}
+    steps:
+      - name: Process inputs
+        id: process
+        run: |
+          echo "Processing in reusable workflow..."
+          echo "Environment: ${{ inputs.environment }}"
+          echo "App Name: ${{ inputs.app_name }}"
+          echo "result=success" >> $GITHUB_OUTPUT
+      
+      - name: Simulate work
+        run: |
+          echo "Performing reusable workflow tasks..."
+          sleep 2
+          echo "Reusable workflow tasks completed"

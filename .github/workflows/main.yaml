@@ -1,0 +1,83 @@
+name: Sample GitHub Actions Workflow
+
+on:
+  workflow_dispatch:
+    inputs:
+      deployment_environment:
+        description: 'Deployment Environment'
+        required: true
+        default: 'dev'
+        type: choice
+        options:
+          - dev
+          - staging
+          - production
+      app_name:
+        description: 'Application Name'
+        required: true
+        default: 'sample-app'
+        type: string
+      version:
+        description: 'Version to deploy'
+        required: false
+        default: '1.0.0'
+        type: string
+
+jobs:
+  echo-environment:
+    name: Echo Deployment Environment
+    runs-on: ubuntu-latest
+    outputs:
+      environment: ${{ inputs.deployment_environment }}
+    steps:
+      - name: Echo deployment environment
+        run: |
+          echo "Deployment Environment: ${{ inputs.deployment_environment }}"
+          echo "Application Name: ${{ inputs.app_name }}"
+          echo "Version: ${{ inputs.version }}"
+
+  conditional-job:
+    name: Conditional Job (Skip for Dev)
+    runs-on: ubuntu-latest
+    needs: echo-environment
+    if: ${{ inputs.deployment_environment != 'dev' }}
+    steps:
+      - name: Run non-dev tasks
+        run: |
+          echo "Running tasks for ${{ inputs.deployment_environment }} environment"
+          echo "This job is skipped for dev environment"
+          echo "Performing production/staging specific tasks..."
+
+  dev-specific-job:
+    name: Dev Environment Job
+    runs-on: ubuntu-latest
+    needs: echo-environment
+    if: ${{ inputs.deployment_environment == 'dev' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Call reusable workflow
+        uses: ./.github/workflows/reusable-workflow.yml
+        with:
+          environment: ${{ inputs.deployment_environment }}
+          app_name: ${{ inputs.app_name }}
+      
+      - name: Run dev-specific script
+        run: |
+          echo "Running development environment script..."
+          ./scripts/dev-script.sh
+          echo "Dev script execution completed"
+
+  completion-job:
+    name: Workflow Completion
+    runs-on: ubuntu-latest
+    needs: [echo-environment, conditional-job, dev-specific-job]
+    if: always()
+    steps:
+      - name: Workflow completion message
+        run: |
+          echo "🎉 GitHub Action workflow completed!"
+          echo "Environment: ${{ inputs.deployment_environment }}"
+          echo "Status: ${{ job.status }}"
+          echo "All jobs have finished execution"
